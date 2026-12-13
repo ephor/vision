@@ -36,7 +36,7 @@ This document provides comprehensive guidance for AI assistants working with the
 
 ### Technology Stack
 - **Language:** TypeScript (strict mode)
-- **Package Manager:** Bun 1.3.0
+- **Package Manager:** Bun 1.4.5
 - **Monorepo Tool:** Turborepo 2.5.9+
 - **Test Framework:** Bun Test
 - **Build Tool:** TypeScript Compiler (tsc)
@@ -85,7 +85,7 @@ vision/
 ## Development Environment
 
 ### Prerequisites
-- **Bun:** 1.3.0 (required, specified in `packageManager` field)
+- **Bun:** 1.4.5 (required, specified in `packageManager` field)
 - **Node.js:** 20+ (for compatibility)
 - **Git:** For version control
 
@@ -533,7 +533,7 @@ Follow **Semantic Versioning (SemVer)**:
 
 1. **Commitlint:** Validates commit messages (PRs only)
 2. **Build & Test:**
-   - Setup Bun 1.3.0
+   - Setup Bun 1.4.5
    - Install dependencies with frozen lockfile
    - Build all packages (Turbo)
    - Run all tests (Turbo)
