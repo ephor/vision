@@ -17,6 +17,10 @@ export interface EventBusConfig {
     port?: number
     password?: string
     /**
+     * Redis database index (default: the index in `REDIS_URL`, otherwise 0)
+     */
+    db?: number
+    /**
      * Enable keepalive to prevent connection timeouts (default: true in production)
      */
     keepAlive?: number
@@ -48,6 +52,11 @@ export interface EventBusConfig {
   devMode?: boolean
 }
 
+function parseRedisDb(pathname: string): number | undefined {
+  const segment = pathname.replace(/^\//, '')
+  return /^\d+$/.test(segment) ? parseInt(segment, 10) : undefined
+}
+
 /**
  * EventBus - Abstraction over BullMQ
  */
@@ -64,7 +73,9 @@ export class EventBus {
   constructor(config: EventBusConfig = {}) {
     // Build Redis config from environment variables
     const envUrl = process.env.REDIS_URL
-    let envRedis: { host?: string; port?: number; password?: string } | undefined
+    let envRedis:
+      | { host?: string; port?: number; password?: string; db?: number }
+      | undefined
     if (envUrl) {
       try {
         const u = new URL(envUrl)
@@ -73,6 +84,7 @@ export class EventBus {
           port: u.port ? parseInt(u.port) : 6379,
           // URL password takes precedence over REDIS_PASSWORD
           password: u.password || process.env.REDIS_PASSWORD || undefined,
+          db: parseRedisDb(u.pathname),
         }
       } catch {
         // Fallback to individual env vars if URL is invalid
@@ -88,8 +100,12 @@ export class EventBus {
       }
     }
 
-    // Merge: explicit config.redis overrides env-derived values
-    const mergedRedis = { ...(envRedis || {}), ...(config.redis || {}) }
+    // Merge: explicit config.redis overrides env-derived values. Undefined keys are
+    // skipped so `host: process.env.REDIS_HOST` does not erase the REDIS_URL host.
+    const explicitRedis = Object.fromEntries(
+      Object.entries(config.redis || {}).filter(([, value]) => value !== undefined)
+    )
+    const mergedRedis = { ...envRedis, ...explicitRedis }
 
     // Determine if Redis is configured by env or explicit config
     const hasRedisFromEnv = Boolean(envUrl)
@@ -129,6 +145,7 @@ export class EventBus {
       host: baseConfig.host,
       port: baseConfig.port,
       password: baseConfig.password,
+      db: baseConfig.db,
       keepAlive: baseConfig.keepAlive ?? 30000, // 30 seconds keepalive
       maxRetriesPerRequest: baseConfig.maxRetriesPerRequest ?? null,
       enableReadyCheck: baseConfig.enableReadyCheck ?? true,

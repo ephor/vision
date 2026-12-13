@@ -193,6 +193,7 @@ export interface VisionConfig {
       host?: string
       port?: number
       password?: string
+      db?: number
       keepAlive?: number
       maxRetriesPerRequest?: number | null
       enableReadyCheck?: boolean
