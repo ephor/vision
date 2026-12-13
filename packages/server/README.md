@@ -544,6 +544,7 @@ const app = createVision({
       host: process.env.REDIS_HOST,
       port: parseInt(process.env.REDIS_PORT || '6379'),
       password: process.env.REDIS_PASSWORD,
+      db: process.env.REDIS_DB ? Number(process.env.REDIS_DB) : undefined, // defaults to the REDIS_URL index, else 0
       // Sensible defaults (these are the built-ins)
       keepAlive: 30000,             // prevent idle timeouts
       maxRetriesPerRequest: null,   // required null for BullMQ
