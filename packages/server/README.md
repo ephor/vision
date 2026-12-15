@@ -259,6 +259,7 @@ const app = createVision({
     maxTraces: 1000,
     maxLogs: 10000,
     logging: true,
+    errorLog: 'summary', // 'summary' | 'full' | 'off' | (ctx) => string | null
     // exporters: { traces: [...], logs: [...] } // forward to OTLP backends — see below
   },
   pubsub: {
@@ -267,6 +268,8 @@ const app = createVision({
   },
 })
 ```
+
+`errorLog` controls the `ERR request failed` line Vision writes to `console.error` for every request error (independent of `logging`) and the error event on the request trace. The default `'summary'` never writes the whole rejected body: a validation error is reduced to `validation on=<target> <path>: <message>` per issue, and other errors keep their message and stack. Each issue message is written exactly as the validator produced it, and Valibot messages and Zod 3 enum messages quote the rejected field value — use `'off'` or a formatter where that is not acceptable. `'full'` writes the error exactly as Elysia built it — including the rejected body Elysia embeds in a `ValidationError` — so opt in only where payloads are safe to log. `'off'` writes nothing. A function receives `{ error, code, method, path, traceId }` and returns the line to write, or `null` to write nothing.
 
 ## OTLP Export
 
