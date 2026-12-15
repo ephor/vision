@@ -1,5 +1,12 @@
 # web
 
+## 0.0.13
+
+### Patch Changes
+
+- Updated dependencies [b1ec1d3]
+  - @getvision/core@0.3.1
+
 ## 0.0.12
 
 ### Patch Changes

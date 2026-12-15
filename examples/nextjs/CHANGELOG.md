@@ -1,5 +1,15 @@
 # nextjs-vision-example
 
+## 0.0.5
+
+### Patch Changes
+
+- Updated dependencies [e37fec9]
+- Updated dependencies [32d577b]
+- Updated dependencies [b1ec1d3]
+  - @getvision/server@1.1.1
+  - @getvision/core@0.3.1
+
 ## 0.0.4
 
 ### Patch Changes

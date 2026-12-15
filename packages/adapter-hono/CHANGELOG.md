@@ -1,5 +1,12 @@
 # @getvision/adapter-hono
 
+## 0.1.6
+
+### Patch Changes
+
+- Updated dependencies [b1ec1d3]
+  - @getvision/core@0.3.1
+
 ## 0.1.5
 
 ### Patch Changes

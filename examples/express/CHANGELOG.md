@@ -1,5 +1,13 @@
 # express-basic-example
 
+## 0.0.19
+
+### Patch Changes
+
+- Updated dependencies [b1ec1d3]
+  - @getvision/core@0.3.1
+  - @getvision/adapter-express@0.1.6
+
 ## 0.0.18
 
 ### Patch Changes

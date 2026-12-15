@@ -1,6 +1,6 @@
 {
   "name": "@getvision/adapter-hono",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Hono adapter for Vision's local API observability and debugging dashboard",
   "type": "module",
   "exports": {
