@@ -1,5 +1,12 @@
 # vision-basic-example
 
+## 0.0.28
+
+### Patch Changes
+
+- Updated dependencies [af75129]
+  - @getvision/server@1.2.0
+
 ## 0.0.27
 
 ### Patch Changes

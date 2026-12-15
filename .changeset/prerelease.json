@@ -1,23 +1,21 @@
 {
-  "mode": "snapshot",
+  "mode": "stable",
   "initialVersions": {
     "docs": "0.0.1",
     "web": "0.0.13",
     "express-basic-example": "0.0.19",
     "fastify-basic-example": "0.0.19",
     "hono-basic-example": "0.0.19",
-    "nextjs-vision-example": "0.0.5",
-    "vision-basic-example": "0.0.27",
+    "nextjs-vision-example": "0.0.6",
+    "vision-basic-example": "0.0.28",
     "@getvision/adapter-express": "0.1.6",
     "@getvision/adapter-fastify": "0.1.6",
     "@getvision/adapter-hono": "0.1.6",
     "@getvision/core": "0.3.1",
     "@repo/eslint-config": "0.0.1",
-    "@getvision/server": "1.1.1",
+    "@getvision/server": "1.2.0",
     "@repo/typescript-config": "0.0.1",
     "@repo/ui": "0.0.2"
   },
-  "changesets": [
-    "error-log-option"
-  ]
+  "changesets": []
 }
