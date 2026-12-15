@@ -9,6 +9,7 @@ import type { QueueEventsOptions, QueueOptions, WorkerOptions } from 'bullmq'
 import { EventBus } from './event-bus'
 import type { EventBusTraceContext } from './event-bus'
 import { eventRegistry } from './event-registry'
+import { summarizeError } from './error-log'
 
 // ---------------------------------------------------------------------------
 // Public types
@@ -158,6 +159,30 @@ export interface RateLimitStore {
 }
 
 /**
+ * Input passed to an `ErrorLogFormatter`.
+ */
+export type ErrorLogContext = {
+  /** Error raised during request handling, exactly as Elysia passes it. */
+  error: unknown
+  /** Elysia `onError` code (`'VALIDATION'`, `'NOT_FOUND'`, …) or an HTTP status. */
+  code: string | number
+  /** Request method, when a trace exists for the request. */
+  method?: string
+  /** Request path, when a trace exists for the request. */
+  path?: string
+  /** Vision trace id, when a trace exists for the request. */
+  traceId?: string
+}
+
+/**
+ * Builds the line the global error hook writes to `console.error`.
+ *
+ * @param ctx - Error and request details.
+ * @returns Line to write, or `null` to write nothing.
+ */
+export type ErrorLogFormatter = (ctx: ErrorLogContext) => string | null
+
+/**
  * Vision server configuration.
  */
 export interface VisionConfig {
@@ -177,6 +202,12 @@ export interface VisionConfig {
     maxTraces?: number
     maxLogs?: number
     logging?: boolean
+    /**
+     * What the global error hook writes to the console.
+     * `summary` (default) drops the rejected body but keeps validator issue messages, which quote
+     * the field value under Valibot and Zod 3 enums; `full` writes the error as Elysia built it.
+     */
+    errorLog?: 'summary' | 'full' | 'off' | ErrorLogFormatter
     apiUrl?: string
     /**
      * Sinks for observability data — e.g. `OtlpTraceExporter` for traces,
@@ -407,6 +438,7 @@ export function createVision(config: VisionConfig) {
   if (visionCore) registerEventJsonRpcMethods(visionCore)
 
   const logging = visionConfig.vision?.logging !== false
+  const errorLog = visionConfig.vision?.errorLog ?? 'summary'
 
   // Shared mutable handle — populated fully after the Elysia chain is built.
   const handle: VisionAppHandle = {
@@ -722,25 +754,40 @@ export function createVision(config: VisionConfig) {
         )
       }
     })
-    .onError({ as: 'global' }, ({ error, store }) => {
+    .onError({ as: 'global' }, ({ error, code, store }) => {
       const s = store as Record<string, unknown>
       const traceId = s.__visionTraceId as string | undefined
       const rootSpanId = s.__visionRootSpanId as string | undefined
       const message = error instanceof Error ? error.message : String(error)
+      const stack = error instanceof Error ? error.stack : undefined
+      const summary = summarizeError(error)
       const trace = traceId ? visionCore?.getTraceStore().getTrace(traceId) : undefined
       const parts: string[] = []
       if (trace) parts.push(`method=${trace.method}`, `path=${trace.path}`)
       if (traceId) parts.push(`traceId=${traceId}`)
-      parts.push(`error=${message}`)
-      console.error(`ERR request failed ${parts.join(' ')}`, error)
+
+      if (typeof errorLog === 'function') {
+        const line = errorLog({ error, code, method: trace?.method, path: trace?.path, traceId })
+        if (line !== null) console.error(line)
+      } else if (errorLog === 'full') {
+        parts.push(`error=${message}`)
+        console.error(`ERR request failed ${parts.join(' ')}`, error)
+      } else if (errorLog === 'summary') {
+        parts.push(`error=${summary.message}`)
+        console.error(
+          `ERR request failed ${parts.join(' ')}`,
+          ...(summary.stack ? [summary.stack] : [])
+        )
+      }
 
       if (!visionCore || !traceId || !rootSpanId) return
 
       const tracer = visionCore.getTracer()
-      tracer.addEvent(rootSpanId, 'error', {
-        message,
-        stack: error instanceof Error ? error.stack : undefined,
-      })
+      tracer.addEvent(
+        rootSpanId,
+        'error',
+        errorLog === 'full' ? { message, stack } : { message: summary.message, stack: summary.stack }
+      )
       tracer.setAttribute(rootSpanId, 'error', true)
     })
     .onRequest(() => {

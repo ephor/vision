@@ -69,6 +69,8 @@ export type {
   RateLimitContext,
   RateLimitEntry,
   RateLimitStore,
+  ErrorLogContext,
+  ErrorLogFormatter,
 } from './vision-app'
 
 // Event bus (exposed for advanced use: sharing across apps, manual wiring)
